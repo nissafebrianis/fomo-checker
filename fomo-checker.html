@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FOMO Checker — Berdaya Risk Skills Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --ink: #0d1b2e;
+  --paper: #f0f2f5;
+  --cream: #e2e6ec;
+  --accent: #7b1f2e;
+  --accent2: #1a3a5c;
+  --muted: #5a6578;
+  --card: #ffffff;
+  --line: #d8dde4;
+  --line-strong: #b9c1cd;
+  --serif: "DM Serif Display", Georgia, serif;
+  --sans: "DM Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --shadow-soft: 0 1px 2px rgba(13,27,46,.04), 0 6px 24px rgba(13,27,46,.06);
+  --shadow-card: 0 1px 1px rgba(13,27,46,.03), 0 8px 30px rgba(13,27,46,.05);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+  background-image: radial-gradient(circle at 0% 0%, rgba(26,58,92,.06), transparent 40%),
+                    radial-gradient(circle at 100% 0%, rgba(123,31,46,.05), transparent 45%);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.38), transparent 18%),
+              radial-gradient(circle at 18% 12%, rgba(26,58,92,.08), transparent 28%),
+              radial-gradient(circle at 82% 0%, rgba(123,31,46,.08), transparent 24%);
+  opacity: .85;
+}
+::selection { background: rgba(26,58,92,.16); color: var(--ink); }
+h1,h2,h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; margin: 0; }
+p { margin: 0; }
+button { font-family: var(--sans); }
+textarea, input { font-family: var(--sans); color: var(--ink); }
+textarea:focus, input:focus, button:focus { outline: none; }
+button:focus-visible, textarea:focus-visible, input:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid var(--accent2); outline-offset: 2px;
+}
+
+/* Shell */
+.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.app-shell__header {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(240,242,245,.85);
+  backdrop-filter: saturate(160%) blur(8px);
+  -webkit-backdrop-filter: saturate(160%) blur(8px);
+  border-bottom: 1px solid var(--line);
+  padding: 18px clamp(20px,4vw,56px);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.app-shell__brand { display: flex; align-items: center; gap: 12px; }
+.app-shell__brand-mark {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--ink); color: var(--paper);
+  display: grid; place-items: center;
+  font-family: var(--serif); font-size: 18px;
+  box-shadow: 0 8px 18px rgba(13,27,46,.15);
+}
+.app-shell__brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.app-shell__brand-name { font-weight: 600; font-size: 14px; letter-spacing: .02em; }
+.app-shell__brand-sub { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.app-shell__main {
+  flex: 1; width: 100%; max-width: 1080px;
+  margin: 0 auto; padding: clamp(24px,4vw,48px) clamp(20px,4vw,56px);
+  position: relative; z-index: 1;
+}
+.app-shell__footer { padding: 20px clamp(20px,4vw,56px) 32px; text-align: center; color: var(--muted); font-size: 13px; }
+
+/* Progress */
+.progress-bar { position: relative; width: 100%; height: 3px; background: var(--cream); border-radius: 999px; overflow: hidden; }
+.progress-bar__fill {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  width: 0; transition: width 320ms ease; border-radius: 999px;
+}
+
+/* Module tag */
+.module-tag { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .16em; color: var(--accent2); }
+.module-tag__number { padding: 5px 10px; border-radius: 999px; background: var(--ink); color: var(--paper); letter-spacing: .08em; }
+.module-tag__label { color: var(--muted); font-weight: 500; }
+
+/* Landing */
+.landing { width: 100%; }
+.landing__inner { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(24px,4vw,56px); align-items: start; padding: clamp(8px,1vw,12px) 0 24px; }
+.landing__hero { display: flex; flex-direction: column; gap: 18px; }
+.landing__title { font-size: clamp(40px,6vw,64px); line-height: 1.05; margin-top: 8px; max-width: 9ch; }
+.landing__subtitle { font-size: 18px; color: var(--ink); max-width: 560px; }
+.landing__description { color: var(--muted); max-width: 540px; font-size: 15px; }
+.landing__stats {
+  display: inline-flex; align-items: center; gap: 16px;
+  padding: 14px 20px; background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft); margin-top: 8px; align-self: flex-start; flex-wrap: wrap;
+}
+.landing__stat { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+.landing__stat-value { font-family: var(--serif); font-size: 20px; color: var(--accent2); }
+.landing__stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin-top: 4px; }
+.landing__stat-divider { width: 1px; height: 24px; background: var(--line); }
+.landing__cta { margin-top: 12px; }
+.landing__preview { display: flex; flex-direction: column; gap: 18px; }
+.preview-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 14px; }
+.preview-card__label { font-size: 11px; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); font-weight: 600; }
+.preview-card__row { display: flex; align-items: flex-start; gap: 12px; }
+.preview-card__row p { font-size: 14px; color: var(--ink); line-height: 1.4; }
+.preview-card__row--safe p { color: var(--accent2); font-weight: 500; }
+.preview-card__caption { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin-bottom: 2px; }
+.preview-card__dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+.preview-card__dot--accent { background: var(--accent); }
+.preview-card__dot--accent2 { background: var(--accent2); }
+.preview-card__dot--safe { background: #2e6f4f; }
+.landing__disclaimer { background: var(--cream); border: 1px dashed var(--line-strong); border-radius: var(--radius-md); padding: 18px 20px; font-size: 13px; color: var(--muted); }
+.landing__disclaimer-title { font-family: var(--serif); font-size: 16px; color: var(--ink); margin-bottom: 6px; }
+
+/* Step */
+.step { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.step__head { display: flex; flex-direction: column; gap: 12px; }
+.step__title { font-size: clamp(28px,4vw,38px); line-height: 1.15; }
+.step__intro { color: var(--muted); font-size: 15px; max-width: 620px; }
+.step__note { margin-top: 16px; font-size: 13px; color: var(--muted); font-style: italic; }
+.step__actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; }
+.step__actions .button--primary { margin-left: auto; }
+
+/* Card */
+.card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: clamp(20px,3vw,32px);
+  box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 24px;
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.24), transparent 22%);
+}
+.card > * { position: relative; z-index: 1; }
+.card--form { gap: 28px; }
+
+/* Field */
+.field { display: flex; flex-direction: column; gap: 12px; }
+.field__label { font-size: 14px; font-weight: 500; color: var(--ink); }
+.field__input { width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--paper); font-size: 15px; transition: border-color 200ms, background 200ms; }
+.field__input:focus { border-color: var(--accent2); background: var(--card); }
+.field__input--textarea { resize: vertical; min-height: 88px; line-height: 1.5; }
+.option-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 10px; }
+.option-list { display: flex; flex-direction: column; gap: 10px; }
+.option-list--inline { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.option-stack { display: flex; flex-direction: column; gap: 10px; }
+.multi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 10px; }
+
+/* Option card */
+.option-card {
+  display: flex; align-items: center; gap: 14px; text-align: left;
+  padding: 14px 16px; border-radius: var(--radius-md); border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer;
+  transition: border-color 180ms, background 180ms, transform 180ms, box-shadow 180ms;
+  width: 100%; font-size: 14px;
+}
+.option-card:hover { border-color: var(--line-strong); background: #fbfcfd; transform: translateY(-1px); box-shadow: 0 10px 28px rgba(13,27,46,.06); }
+.option-card--selected { border-color: var(--accent); background: #fbf5f6; box-shadow: 0 0 0 1px var(--accent) inset; }
+.option-card__body { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.option-card__title { font-weight: 500; font-size: 14px; color: var(--ink); }
+.option-card__description { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.option-card__indicator { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--card); flex-shrink: 0; position: relative; transition: all 180ms; }
+.option-card__indicator--on { border-color: var(--accent); background: var(--accent); }
+.option-card__indicator--on::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--card); }
+
+/* Multi card */
+.multi-card {
+  display: flex; align-items: flex-start; gap: 12px; text-align: left;
+  padding: 14px 16px; border-radius: var(--radius-md); border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer;
+  transition: border-color 180ms, background 180ms; width: 100%; font-size: 14px;
+}
+.multi-card:hover { border-color: var(--line-strong); background: #fbfcfd; transform: translateY(-1px); }
+.multi-card--selected { border-color: var(--accent2); background: #f3f6fa; box-shadow: 0 0 0 1px var(--accent2) inset; }
+.multi-card__checkbox { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--line-strong); background: var(--card); display: grid; place-items: center; color: var(--paper); flex-shrink: 0; margin-top: 2px; transition: all 180ms; }
+.multi-card--selected .multi-card__checkbox { background: var(--accent2); border-color: var(--accent2); }
+.multi-card__body { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.multi-card__title { font-weight: 500; font-size: 14px; }
+.multi-card__helper { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* Buttons */
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 999px; border: 1px solid transparent; font-size: 14px; font-weight: 500; letter-spacing: .02em; cursor: pointer; transition: all 180ms; min-height: 44px; }
+.button--primary { background: var(--ink); color: var(--paper); }
+.button--primary:hover:not(:disabled) { background: #15263e; transform: translateY(-1px); box-shadow: 0 10px 24px rgba(13,27,46,.12); }
+.button--primary:disabled { background: #c4cad3; color: #f7f8fa; cursor: not-allowed; }
+.button--ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.button--ghost:hover { background: var(--cream); border-color: var(--muted); transform: translateY(-1px); }
+
+/* Result */
+.result { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+.result__head { display: flex; flex-direction: column; gap: 10px; }
+.result__title { font-size: clamp(32px,5vw,48px); line-height: 1.1; }
+.result__subtitle { color: var(--muted); font-size: 15px; }
+.result__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.report-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-soft); position: relative; overflow: hidden; }
+.report-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.22), transparent 24%); }
+.report-card > * { position: relative; z-index: 1; }
+.report-card--summary { grid-column: 1 / -1; background: linear-gradient(180deg, #fbfcfd 0%, var(--card) 100%); }
+.report-card--summary .report-card__text { font-family: var(--serif); font-size: 24px; line-height: 1.3; color: var(--ink); }
+.report-card--pattern { border-left: 3px solid var(--accent); }
+.report-card--action { border-left: 3px solid var(--accent2); background: linear-gradient(180deg, #f6f8fb 0%, var(--card) 100%); }
+.report-card--script { grid-column: 1 / -1; background: #fbf7f1; border-color: #e6d8c2; }
+.report-card--reflect { background: #f6f8fb; }
+.report-card--recovery { background: #f1f6f3; border-color: #c7d8ce; }
+.report-card--disclaimer { grid-column: 1 / -1; background: var(--cream); border-style: dashed; font-size: 13px; color: var(--muted); }
+.report-card__label { font-size: 11px; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); font-weight: 600; }
+.report-card__title { font-size: 22px; line-height: 1.2; color: var(--ink); }
+.report-card__text { font-size: 15px; color: var(--ink); line-height: 1.6; }
+.report-card__meta { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; margin-top: 4px; }
+.report-card__row { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.report-card__row:first-of-type { border-top: none; padding-top: 0; }
+.report-card__chip-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; padding: 4px 10px; font-size: 12px; border-radius: 999px; background: var(--cream); color: var(--ink); border: 1px solid var(--line); }
+.script-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.script-list__item { display: flex; gap: 8px; font-size: 14px; line-height: 1.6; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px 14px; }
+.script-list__quote { color: var(--accent); font-family: var(--serif); font-size: 18px; line-height: 1; }
+.reflect-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.reflect-list li { position: relative; padding-left: 18px; font-size: 14px; color: var(--ink); line-height: 1.6; }
+.reflect-list li::before { content: "•"; position: absolute; left: 0; color: var(--accent2); font-size: 18px; line-height: 1; }
+.result__actions { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* Hidden */
+.hidden { display: none !important; }
+
+/* Responsive */
+@media (max-width: 880px) {
+  .landing__inner { grid-template-columns: 1fr; }
+  .result__grid { grid-template-columns: 1fr; }
+  .option-list--inline { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .app-shell__main { padding: 24px 18px 32px; }
+  .app-shell__header { padding: 16px 18px; }
+  .step__actions { flex-direction: column; align-items: stretch; }
+  .step__actions .button--primary { margin-left: 0; }
+  .landing__stats { width: 100%; justify-content: space-between; }
+  .result__actions { flex-direction: column-reverse; align-items: stretch; }
+  .result__actions .button { width: 100%; }
+  .multi-grid, .option-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-shell__header">
+    <div class="app-shell__brand">
+      <div class="app-shell__brand-mark" aria-hidden="true">F</div>
+      <div class="app-shell__brand-text">
+        <span class="app-shell__brand-name">FOMO Checker</span>
+        <span class="app-shell__brand-sub">Berdaya Risk Skills Lab</span>
+      </div>
+    </div>
+    <div id="progress-container" class="hidden">
+      <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar__fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell__main" id="main"></main>
+
+  <footer class="app-shell__footer">
+    <span>Berhenti sebentar. Lihat lagi. Lalu pilih langkah yang paling aman buatmu.</span>
+  </footer>
+</div>
+
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+const decisionCategoryLabels = {
+  buying: "Beli sesuatu",
+  friend_invitation: "Ikut ajakan teman",
+  event: "Daftar event atau kegiatan",
+  online_offer: "Ambil tawaran online",
+  request: "Mengiyakan permintaan orang lain",
+  other: "Lainnya",
+};
+
+const urgencyLabels = {
+  low: "Tidak terlalu mendesak",
+  medium: "Lumayan mendesak",
+  high: "Rasanya harus sekarang",
+  very_high: "Kalau tidak sekarang, rasanya ketinggalan",
+};
+
+const pressureLabels = {
+  fomo: "Takut ketinggalan",
+  peer_pressure: "Tekanan teman atau lingkungan",
+  time_pressure: "Tekanan waktu",
+  emotional_distress: "Sedang capek, stres, atau sedih",
+  unclear_information: "Informasi belum jelas",
+  fear_of_disappointing: "Takut mengecewakan",
+  quick_relief: "Ingin cepat merasa lega",
+  loss_recovery_urge: "Ingin menutup kerugian",
+  boredom: "Bosan atau butuh sesuatu yang baru",
+};
+
+const riskAreaLabels = {
+  money: "Uang",
+  time: "Waktu",
+  energy: "Energi",
+  focus: "Fokus",
+  mood: "Mood",
+  relationship: "Relasi",
+  academic: "Tugas, sekolah, kuliah",
+  reputation: "Reputasi",
+  safety: "Rasa aman",
+  trust: "Kepercayaan orang lain",
+  future_options: "Opsi masa depan",
+};
+
+const impactLabels = {
+  light: "Ringan, masih mudah diperbaiki",
+  medium: "Sedang, perlu penyesuaian",
+  heavy: "Berat, bisa mengganggu hal penting",
+  unknown: "Aku belum tahu karena informasinya belum jelas",
+};
+
+const reversibilityLabels = {
+  easy: "Mudah dibatalkan",
+  costly: "Bisa dibatalkan, tapi ada biaya atau konsekuensi",
+  hard: "Sulit dibatalkan",
+  unknown: "Aku belum tahu",
+};
+
+const saferOptionLabels = {
+  act_now: "Lanjut dengan batas yang jelas",
+  smaller_commitment: "Ambil versi kecil",
+  pause_10_minutes: "Tunda 10 menit",
+  pause_24_hours: "Tunda 24 jam",
+  check_budget_schedule: "Cek anggaran/jadwal dulu",
+  ask_trusted_person: "Tanya satu orang tepercaya",
+  ask_for_information: "Minta informasi tambahan",
+  say_no: "Tolak dengan sopan",
+};
+
+const pressureOptions = [
+  { id: "fomo", text: "Aku takut ketinggalan kesempatan.", helper: "Merasa kesempatan bisa hilang kalau tidak cepat ambil." },
+  { id: "peer_pressure", text: "Banyak teman atau orang lain sudah ikut.", helper: "Orang-orang di sekitarmu sudah ambil atau ikut." },
+  { id: "time_pressure", text: "Ada batas waktu atau promo terbatas.", helper: "Ada tenggat, promo, atau slot yang terasa harus diisi sekarang." },
+  { id: "emotional_distress", text: "Aku sedang stres, sedih, bosan, atau capek.", helper: "Kondisi emosimu terasa berat saat ini." },
+  { id: "fear_of_disappointing", text: "Aku merasa tidak enak kalau menolak.", helper: "Takut bikin orang lain kecewa atau tidak dianggap." },
+  { id: "boredom", text: "Aku penasaran karena situasinya terasa menarik.", helper: "Penasaran, butuh stimulasi, atau situasi terasa kosong." },
+  { id: "unclear_information", text: "Informasinya belum jelas, tapi kelihatannya menjanjikan.", helper: "Detail masih samar, tapi terasa menggiurkan." },
+  { id: "quick_relief", text: "Aku ingin cepat merasa lebih lega.", helper: "Mencari sesuatu yang bisa meredakan rasa tidak nyaman sekarang." },
+  { id: "loss_recovery_urge", text: "Aku merasa ini bisa memperbaiki keputusan sebelumnya.", helper: "Dorongan untuk menutup hasil yang kurang baik sebelumnya." },
+  { id: "fomo_regret", text: "Aku takut nanti menyesal kalau tidak ambil.", helper: "Khawatir menyesal di kemudian hari kalau tidak ambil sekarang." },
+];
+
+const riskAreaOptions = [
+  { id: "money", text: "Uang" },
+  { id: "time", text: "Waktu" },
+  { id: "energy", text: "Energi" },
+  { id: "focus", text: "Fokus" },
+  { id: "mood", text: "Mood" },
+  { id: "relationship", text: "Relasi" },
+  { id: "academic", text: "Tugas/sekolah/kuliah" },
+  { id: "safety", text: "Rasa aman" },
+  { id: "trust", text: "Kepercayaan orang lain" },
+  { id: "future_options", text: "Opsi masa depan" },
+];
+
+const saferOptions = [
+  { id: "act_now", title: "Lanjut dengan batas yang jelas", description: "Aku tetap jalan, tapi dengan batas yang jelas." },
+  { id: "smaller_commitment", title: "Ambil versi kecil", description: "Aku tetap ikut atau beli, tapi dalam versi yang lebih aman." },
+  { id: "pause_10_minutes", title: "Tunda 10 menit", description: "Aku kasih jeda sebentar supaya tidak memutuskan dari tekanan." },
+  { id: "pause_24_hours", title: "Tunda 24 jam", description: "Aku lihat apakah besok masih terasa penting." },
+  { id: "check_budget_schedule", title: "Cek anggaran/jadwal dulu", description: "Aku pastikan ini tidak mengganggu kebutuhan utama." },
+  { id: "ask_trusted_person", title: "Tanya satu orang tepercaya", description: "Aku minta pendapat satu orang dulu sebelum memutuskan." },
+  { id: "ask_for_information", title: "Minta informasi tambahan", description: "Aku belum mau lanjut sebelum detailnya jelas." },
+  { id: "say_no", title: "Tolak dengan sopan", description: "Aku memilih tidak ambil keputusan ini." },
+];
+
+const scriptOptions = [
+  {
+    id: "delay", title: "Kalimat menunda", helper: "Untuk memberi waktu sebelum menjawab.",
+    scripts: [
+      "Aku belum bisa jawab sekarang. Aku cek dulu ya, nanti aku kabari.",
+      "Aku butuh waktu mikir dulu sebelum jawab.",
+      "Aku tidak mau jawab buru-buru. Aku kabari setelah aku cek kondisiku.",
+    ],
+  },
+  {
+    id: "decline", title: "Kalimat menolak", helper: "Untuk menolak tanpa menambah konflik.",
+    scripts: [
+      "Terima kasih sudah mengajak. Aku belum bisa ikut kali ini.",
+      "Aku lewati dulu ya. Aku lagi perlu jaga pengeluaran dan waktuku.",
+      "Aku belum nyaman untuk ikut sekarang.",
+    ],
+  },
+  {
+    id: "ask_info", title: "Kalimat minta info", helper: "Untuk memperjelas detail sebelum memutuskan.",
+    scripts: [
+      "Boleh jelasin detailnya dulu? Aku mau tahu biayanya, risikonya, dan apa yang perlu aku putuskan sebelum jawab.",
+      "Aku bisa pertimbangkan kalau informasinya lebih jelas.",
+      "Sebelum aku jawab, aku perlu tahu detailnya dulu.",
+    ],
+  },
+  {
+    id: "budget_limit", title: "Kalimat membatasi anggaran", helper: "Untuk menjaga uang tetap aman.",
+    scripts: [
+      "Aku bisa ikut kalau masih masuk anggaranku. Kalau lebih dari itu, aku lewati dulu.",
+      "Anggaranku untuk ini terbatas. Kalau lebih, aku belum bisa.",
+      "Aku perlu cek uangku dulu supaya tidak ganggu kebutuhan lain.",
+    ],
+  },
+  {
+    id: "peer_pressure", title: "Kalimat keluar dari tekanan teman", helper: "Untuk tetap sopan saat berada di tengah ajakan.",
+    scripts: [
+      "Aku tahu kalian ikut, tapi aku perlu cek kondisiku dulu.",
+      "Aku tidak mau jawab hanya karena takut ketinggalan.",
+      "Aku senang diajak, tapi aku tetap perlu putuskan sesuai situasiku.",
+    ],
+  },
+];
+
+// ── RECOMMENDATION ENGINE ─────────────────────────────────────────────────────
+
+const urgencyScore = { low: 0, medium: 1, high: 2, very_high: 3 };
+const impactScore = { light: 0, medium: 1, heavy: 2, unknown: 2 };
+const reversibilityScore = { easy: 0, costly: 1, hard: 2, unknown: 2 };
+const heavyRiskAreas = ["money", "academic", "safety", "trust", "future_options"];
+const saferRanking = { say_no: 8, pause_24_hours: 7, ask_trusted_person: 6, ask_for_information: 5, check_budget_schedule: 4, pause_10_minutes: 3, smaller_commitment: 2, act_now: 1 };
+
+function calcPressureIntensity(state) {
+  let score = urgencyScore[state.urgencyLevel || "low"];
+  for (const p of state.selectedPressures) {
+    score += 1;
+    if (["emotional_distress", "unclear_information", "loss_recovery_urge"].includes(p)) score += 1;
+  }
+  return score;
+}
+
+function calcConsequenceIntensity(state) {
+  let score = impactScore[state.impactLevel || "light"];
+  score += reversibilityScore[state.reversibility || "easy"];
+  score += state.selectedRiskAreas.length * 0.5;
+  for (const area of state.selectedRiskAreas) {
+    if (heavyRiskAreas.includes(area)) score += 1;
+  }
+  return score;
+}
+
+function pickDominantPattern(pressures) {
+  const present = new Set(pressures);
+  const order = [
+    { id: "loss_recovery_urge", title: "Ingin Menutup Kerugian", description: "Keputusan ini muncul setelah ada hasil yang tidak sesuai harapan. Ada dorongan untuk segera memperbaikinya." },
+    { id: "unclear_information", title: "Informasi Belum Jelas", description: "Keputusan ini masih punya bagian yang samar. Kamu perlu bertanya lebih dulu sebelum melanjutkan." },
+    { id: "emotional_distress", title: "Butuh Lega Cepat", description: "Keputusan ini terasa menarik karena kamu butuh jeda dari emosi yang penuh. Itu wajar, tapi perlu dicek." },
+    { id: "quick_relief", title: "Butuh Lega Cepat", description: "Keputusan ini terasa menarik karena kamu butuh jeda dari emosi yang penuh. Itu wajar, tapi perlu dicek." },
+    { id: "peer_pressure", title: "Terbawa Ajakan", description: "Keputusan ini didorong ajakan, momentum sosial, atau rasa tidak enak dengan orang lain." },
+    { id: "fear_of_disappointing", title: "Takut Mengecewakan", description: "Keputusan ini didorong rasa tidak enak atau takut mengecewakan orang lain." },
+    { id: "fomo", title: "Takut Ketinggalan", description: "Keputusan ini didorong rasa takut kehilangan kesempatan atau tertinggal dari orang lain." },
+    { id: "time_pressure", title: "Tekanan Waktu", description: "Keputusan ini terasa mendesak karena ada batas waktu, promo, atau rasa harus segera menjawab." },
+    { id: "boredom", title: "Bosan dan Butuh Stimulasi", description: "Keputusan ini muncul karena situasi terasa kosong atau membosankan, dan kamu butuh sesuatu yang baru." },
+  ];
+  for (const item of order) {
+    if (present.has(item.id)) return { title: item.title, description: item.description };
+  }
+  return { title: "Pola Masih Terbuka", description: "Belum ada tekanan spesifik yang dipilih. Coba lihat lagi area yang paling terasa berat dari keputusan ini." };
+}
+
+function chooseSuggestedAction(state) {
+  const pressure = calcPressureIntensity(state);
+  const consequence = calcConsequenceIntensity(state);
+  const pressures = new Set(state.selectedPressures);
+  if (pressures.has("unclear_information")) return "ask_for_information";
+  if (pressures.has("loss_recovery_urge")) return consequence >= 3 ? "ask_trusted_person" : "pause_24_hours";
+  if ((pressures.has("emotional_distress") || pressures.has("quick_relief")) && consequence >= 2) {
+    if (consequence >= 4) return "ask_trusted_person";
+    if (pressure >= 4) return "pause_24_hours";
+    return "pause_10_minutes";
+  }
+  if (pressure >= 5 && consequence >= 5) return "ask_trusted_person";
+  if (pressures.has("time_pressure") || pressures.has("fomo")) return consequence <= 2 ? "smaller_commitment" : "pause_10_minutes";
+  if (pressures.has("peer_pressure") || pressures.has("fear_of_disappointing")) return "pause_10_minutes";
+  if (consequence >= 4) return "check_budget_schedule";
+  if (pressure >= 3) return "pause_10_minutes";
+  return "smaller_commitment";
+}
+
+function buildReasoning(state, pressure, consequence) {
+  if (pressure >= 5 && consequence >= 4) return "Tekanannya memang tinggi sekarang, jadi wajar kalau ini terasa mendesak. Kalau kamu putuskan sekarang, suasana bisa ikut mendorong ke keputusan yang belum tentu aman. Ambil jeda lebih lama, atau minta satu orang tepercaya untuk mengecek bersama.";
+  if (state.selectedPressures.includes("unclear_information")) return "Detailnya belum cukup jelas, jadi ragu itu masuk akal. Kalau kamu lanjut sekarang, ada risiko yang belum kelihatan. Minta informasi tambahan dulu sebelum memutuskan.";
+  if (state.selectedPressures.includes("loss_recovery_urge")) return "Keputusan baru yang diambil untuk menutup hasil sebelumnya sering ikut terbawa emosi. Berhenti dulu, lalu cek apakah langkah berikutnya masih sehat untukmu.";
+  if (state.selectedPressures.includes("emotional_distress") || state.selectedPressures.includes("quick_relief")) return "Keputusan yang diambil saat emosi penuh sering terasa menolong, padahal belum tentu aman. Kasih jeda singkat dulu sebelum kamu menambah komitmen baru.";
+  if (consequence >= 3) return "Ada beberapa area yang ikut terdampak. Layak dicek pelan-pelan: biaya, waktu, dan energi yang akan terpakai.";
+  return "Masih ada ruang untuk berpikir tenang. Lanjut pelan-pelan sambil tetap cek detail yang penting.";
+}
+
+function collectScripts(state, suggested) {
+  const types = new Set();
+  if (state.needsScript) for (const t of state.selectedScriptTypes) types.add(t);
+  if (suggested === "pause_10_minutes" || suggested === "pause_24_hours") types.add("delay");
+  if (suggested === "say_no") types.add("decline");
+  if (suggested === "ask_for_information") types.add("ask_info");
+  if (suggested === "check_budget_schedule") types.add("budget_limit");
+  if (state.selectedPressures.includes("peer_pressure") || state.selectedPressures.includes("fear_of_disappointing")) types.add("peer_pressure");
+  const collected = [];
+  for (const item of scriptOptions) {
+    if (types.has(item.id)) collected.push(...item.scripts);
+  }
+  return collected;
+}
+
+function buildReflectionPrompts(state) {
+  const prompts = [];
+  const consequence = calcConsequenceIntensity(state);
+  const pressure = calcPressureIntensity(state);
+  if (consequence >= 4) prompts.push("Area mana yang paling ingin kamu lindungi dari keputusan ini?");
+  if (pressure >= 4) prompts.push("Kalau kamu menjawab 24 jam dari sekarang, apakah jawabannya akan berbeda?");
+  if (state.selectedPressures.includes("emotional_distress")) prompts.push("Bagaimana kondisi emosimu sekarang, dan apakah kamu ingin memutuskan dari kondisi ini?");
+  if (state.selectedRiskAreas.includes("money")) prompts.push("Batas nominal atau waktu apa yang membuat keputusan ini tetap aman untukmu?");
+  if (state.selectedPressures.length === 0) prompts.push("Apa satu hal kecil yang ingin kamu cek lagi sebelum lanjut?");
+  if (prompts.length === 0) prompts.push("Apa satu hal yang ingin kamu perhatikan ketika situasi serupa muncul lagi?");
+  return prompts.slice(0, 3);
+}
+
+function buildRecommendation(state) {
+  const pressure = calcPressureIntensity(state);
+  const consequence = calcConsequenceIntensity(state);
+  let suggested = chooseSuggestedAction(state);
+  if (state.selectedSaferOption) {
+    if (saferRanking[state.selectedSaferOption] > saferRanking[suggested]) suggested = state.selectedSaferOption;
+  }
+  const pattern = pickDominantPattern(state.selectedPressures);
+  const titleByAction = {
+    act_now: "Lanjut dengan batas yang jelas",
+    smaller_commitment: "Lebih aman ambil versi kecil",
+    pause_10_minutes: "Lebih aman tunda 10 menit",
+    pause_24_hours: "Lebih aman tunda 24 jam",
+    check_budget_schedule: "Lebih aman cek budget/jadwal dulu",
+    ask_trusted_person: "Lebih aman tanya satu orang tepercaya",
+    ask_for_information: "Lebih aman minta informasi tambahan",
+    say_no: "Lebih aman menolak sekarang",
+  };
+  return {
+    patternTitle: pattern.title,
+    patternDescription: pattern.description,
+    recommendedActionTitle: titleByAction[suggested],
+    suggestedAction: suggested,
+    reasoning: buildReasoning(state, pressure, consequence),
+    scripts: collectScripts(state, suggested),
+    reflectionPrompts: buildReflectionPrompts(state),
+  };
+}
+</script>
+
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────────────────────
+
+const stepOrder = ["landing", "situation", "pressure", "cost", "options", "result"];
+
+let state = {
+  currentStep: "landing",
+  decisionText: "",
+  decisionCategory: null,
+  urgencyLevel: null,
+  selectedPressures: [],
+  selectedRiskAreas: [],
+  impactLevel: null,
+  reversibility: null,
+  selectedSaferOption: null,
+  needsScript: false,
+  selectedScriptTypes: [],
+};
+
+function patch(update) {
+  state = Object.assign({}, state, update);
+  render();
+}
+
+function goTo(step) { patch({ currentStep: step }); }
+
+function goBack() {
+  const map = { landing: "landing", situation: "landing", pressure: "situation", cost: "pressure", options: "cost", result: "options" };
+  goTo(map[state.currentStep]);
+}
+
+function toggleArr(arr, id) { return arr.includes(id) ? arr.filter(x => x !== id) : [...arr, id]; }
+
+function getProgress(step) {
+  const i = stepOrder.indexOf(step);
+  if (i <= 0) return 0;
+  if (step === "result") return 100;
+  return Math.round((i / (stepOrder.length - 1)) * 100);
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'className') node.className = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2).toLowerCase(), v);
+    else node.setAttribute(k, v);
+  }
+  for (const child of children) {
+    if (child == null) continue;
+    node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+  }
+  return node;
+}
+
+function div(cls, ...children) { return el('div', { className: cls }, ...children); }
+function span(cls, text) { return el('span', { className: cls }, text); }
+function p(cls, text) { return el('p', { className: cls }, text); }
+function h(n, cls, text) { return el('h' + n, { className: cls }, text); }
+
+function optionCard(title, description, selected, onClick) {
+  const btn = el('button', { type: 'button', className: 'option-card' + (selected ? ' option-card--selected' : ''), 'aria-pressed': selected, onClick });
+  const body = div('option-card__body', span('option-card__title', title));
+  if (description) body.appendChild(span('option-card__description', description));
+  const ind = div('option-card__indicator' + (selected ? ' option-card__indicator--on' : ''));
+  ind.setAttribute('aria-hidden', 'true');
+  btn.append(body, ind);
+  return btn;
+}
+
+function multiCard(title, helper, selected, onToggle) {
+  const btn = el('button', { type: 'button', className: 'multi-card' + (selected ? ' multi-card--selected' : ''), role: 'checkbox', 'aria-checked': selected, onClick: onToggle });
+  const chk = div('multi-card__checkbox');
+  chk.setAttribute('aria-hidden', 'true');
+  if (selected) chk.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const body = div('multi-card__body', span('multi-card__title', title));
+  if (helper) body.appendChild(span('multi-card__helper', helper));
+  btn.append(chk, body);
+  return btn;
+}
+
+function moduleTag(number, label) {
+  return div('module-tag', span('module-tag__number', number), span('module-tag__label', label));
+}
+
+function stepActions(...btns) {
+  const wrap = div('step__actions');
+  for (const b of btns) if (b) wrap.appendChild(b);
+  return wrap;
+}
+
+function btn(label, cls, onClick, disabled) {
+  const b = el('button', { type: 'button', className: 'button ' + cls, onClick });
+  b.textContent = label;
+  if (disabled) b.setAttribute('disabled', '');
+  return b;
+}
+
+// ── SCREENS ───────────────────────────────────────────────────────────────────
+
+function renderLanding() {
+  const hero = div('landing__hero',
+    moduleTag('Module 02', 'Pause Tool'),
+    h(1, 'landing__title', 'FOMO Checker'),
+    p('landing__subtitle', 'FOMO Checker membantu kamu melihat tekanan yang mendorong keputusan buru-buru, lalu memilih langkah yang lebih aman.'),
+    p('landing__description', 'Kamu akan menjawab 5 pertanyaan singkat tentang situasi, tekanan, dan risiko. Di akhir, kamu dapat ringkasan dan pilihan tindakan yang bisa langsung dipakai.'),
+  );
+
+  const stats = div('landing__stats',
+    div('landing__stat', span('landing__stat-value', '5'), span('landing__stat-label', 'langkah')),
+    div('landing__stat-divider'),
+    div('landing__stat', span('landing__stat-value', 'Tanpa'), span('landing__stat-label', 'skor klinis')),
+    div('landing__stat-divider'),
+    div('landing__stat', span('landing__stat-value', '3'), span('landing__stat-label', 'menit')),
+  );
+  hero.appendChild(stats);
+  hero.appendChild(div('landing__cta', btn('Cek Keputusan', 'button--primary', () => goTo('situation'))));
+
+  const previewCard = div('preview-card',
+    span('preview-card__label', 'Kamu akan'),
+  );
+  const steps = [
+    'Mengenali situasi yang sedang kamu hadapi',
+    'Melihat tekanan apa yang lagi aktif',
+    'Menilai risiko dan dampaknya',
+    'Memilih langkah yang paling aman',
+    'Dapat ringkasan dan kalimat siap pakai',
+  ];
+  steps.forEach((text) => {
+    const row = div('preview-card__row');
+    const dot = div('preview-card__dot');
+    dot.style.cssText = 'background:var(--accent2);flex-shrink:0;margin-top:6px;';
+    const inner = p('', text);
+    row.append(dot, inner);
+    previewCard.appendChild(row);
+  });
+
+  const disclaimer = div('landing__disclaimer');
+  disclaimer.appendChild(h(3, 'landing__disclaimer-title', 'Catatan singkat'));
+  disclaimer.appendChild(p('', 'Ini bukan alat diagnosis atau nasihat keuangan. Gunakan hasilnya sebagai bahan refleksi sebelum mengambil keputusan. Kalau keputusan seperti ini sering membuatmu stres, menyembunyikan masalah, atau mengganggu uang, tidur, sekolah, kuliah, atau relasi, pertimbangkan bicara dengan orang tepercaya.'));
+
+  const preview = div('landing__preview', previewCard, disclaimer);
+  return div('landing', div('landing__inner', hero, preview));
+}
+
+function renderSituation() {
+  const canContinue = state.decisionText.trim().length > 0 && state.decisionCategory && state.urgencyLevel;
+
+  const textarea = el('textarea', { className: 'field__input field__input--textarea', rows: '3', placeholder: 'Contoh: beli barang diskon, ikut ajakan teman, daftar event, ambil tawaran online...' });
+  textarea.value = state.decisionText;
+  textarea.addEventListener('input', e => { state.decisionText = e.target.value; updateContinueBtn(); });
+
+  const nextBtn = btn('Lanjut', 'button--primary', () => goTo('pressure'), !canContinue);
+  nextBtn.id = 'situation-next';
+
+  function updateContinueBtn() {
+    const ok = state.decisionText.trim().length > 0 && state.decisionCategory && state.urgencyLevel;
+    nextBtn.disabled = !ok;
+  }
+
+  const catField = div('field', span('field__label', 'Ini paling dekat dengan kategori apa?'));
+  const catGrid = div('option-grid');
+  const catOrder = ['buying','friend_invitation','event','online_offer','request','other'];
+  for (const id of catOrder) {
+    const cardEl = optionCard(decisionCategoryLabels[id], null, state.decisionCategory === id, () => {
+      state.decisionCategory = id;
+      render();
+    });
+    catGrid.appendChild(cardEl);
+  }
+  catField.appendChild(catGrid);
+
+  const urgField = div('field', span('field__label', 'Seberapa terasa harus diputuskan sekarang?'));
+  const urgList = div('option-list');
+  for (const id of ['low','medium','high','very_high']) {
+    urgList.appendChild(optionCard(urgencyLabels[id], null, state.urgencyLevel === id, () => {
+      state.urgencyLevel = id;
+      render();
+    }));
+  }
+  urgField.appendChild(urgList);
+
+  const card = div('card card--form',
+    el('label', { className: 'field' },
+      span('field__label', 'Apa yang ingin kamu lakukan sekarang?'),
+      textarea,
+    ),
+    catField,
+    urgField,
+  );
+
+  return el('section', { className: 'step step--situation' },
+    div('step__head',
+      moduleTag('Step 01', 'Catch the Situation'),
+      h(2, 'step__title', 'Kamu sedang tergoda untuk apa?'),
+      p('step__intro', 'Tulis singkat keputusan yang lagi ada di kepala. Tidak perlu rapi, yang penting cukup jelas untuk dipikirkan.'),
+    ),
+    card,
+    stepActions(nextBtn),
+  );
+}
+
+function renderPressure() {
+  const grid = div('multi-grid');
+  for (const opt of pressureOptions) {
+    grid.appendChild(multiCard(opt.text, opt.helper, state.selectedPressures.includes(opt.id), () => {
+      state.selectedPressures = toggleArr(state.selectedPressures, opt.id);
+      render();
+    }));
+  }
+  const card = div('card', grid);
+  if (state.selectedPressures.length === 0) card.appendChild(p('step__note', 'Tidak apa-apa kalau belum yakin. Kita lanjut lihat dampaknya.'));
+
+  return el('section', { className: 'step step--pressure' },
+    div('step__head',
+      moduleTag('Step 02', 'Label the Pressure'),
+      h(2, 'step__title', 'Apa yang bikin keputusan ini terasa sulit ditunda?'),
+      p('step__intro', 'Pilih semua yang terasa cocok. Tidak ada jawaban benar atau salah, kita hanya mau tahu tekanan apa yang lagi mendorong keputusan ini.'),
+    ),
+    card,
+    stepActions(btn('Kembali', 'button--ghost', goBack), btn('Lanjut', 'button--primary', () => goTo('cost'))),
+  );
+}
+
+function renderCost() {
+  const canContinue = state.impactLevel && state.reversibility;
+
+  const areaField = div('field', span('field__label', 'Area apa yang mungkin terdampak?'));
+  const areaGrid = div('multi-grid');
+  for (const opt of riskAreaOptions) {
+    areaGrid.appendChild(multiCard(opt.text, null, state.selectedRiskAreas.includes(opt.id), () => {
+      state.selectedRiskAreas = toggleArr(state.selectedRiskAreas, opt.id);
+      render();
+    }));
+  }
+  areaField.appendChild(areaGrid);
+
+  const impactField = div('field', span('field__label', 'Kalau keputusan ini tidak berjalan sesuai harapan, dampaknya seberapa berat?'));
+  const impactList = div('option-list');
+  for (const id of ['light','medium','heavy','unknown']) {
+    impactList.appendChild(optionCard(impactLabels[id], null, state.impactLevel === id, () => {
+      state.impactLevel = id; render();
+    }));
+  }
+  impactField.appendChild(impactList);
+
+  const revField = div('field', span('field__label', 'Apakah keputusan ini mudah dibatalkan?'));
+  const revList = div('option-list');
+  for (const id of ['easy','costly','hard','unknown']) {
+    revList.appendChild(optionCard(reversibilityLabels[id], null, state.reversibility === id, () => {
+      state.reversibility = id; render();
+    }));
+  }
+  revField.appendChild(revList);
+
+  return el('section', { className: 'step step--cost' },
+    div('step__head',
+      moduleTag('Step 03', 'Estimate the Risk'),
+      h(2, 'step__title', 'Kalau kamu mengambil keputusan ini, apa yang ikut terpakai?'),
+      p('step__intro', 'Cek area yang mungkin terdampak dan seberapa berat konsekuensinya kalau ternyata tidak berjalan sesuai harapan.'),
+    ),
+    div('card', areaField, impactField, revField),
+    stepActions(btn('Kembali', 'button--ghost', goBack), btn('Lanjut', 'button--primary', () => goTo('options'), !canContinue)),
+  );
+}
+
+function renderOptions() {
+  const canContinue = state.selectedSaferOption && (!state.needsScript || state.selectedScriptTypes.length > 0);
+
+  const saferStack = div('option-stack');
+  for (const opt of saferOptions) {
+    saferStack.appendChild(optionCard(opt.title, opt.description, state.selectedSaferOption === opt.id, () => {
+      state.selectedSaferOption = opt.id; render();
+    }));
+  }
+
+  const scriptYN = div('field',
+    span('field__label', 'Apakah kamu butuh kalimat siap pakai?'),
+    div('option-list option-list--inline',
+      optionCard('Ya, bantu buat kalimat', 'Aku ingin beberapa opsi kalimat yang bisa langsung dipakai.', state.needsScript === true, () => { state.needsScript = true; state.selectedScriptTypes = []; render(); }),
+      optionCard('Tidak perlu', 'Aku sudah tahu cara menjawab.', state.needsScript === false, () => { state.needsScript = false; state.selectedScriptTypes = []; render(); }),
+    ),
+  );
+
+  const cardChildren = [saferStack, scriptYN];
+  if (state.needsScript) {
+    const scriptField = div('field', span('field__label', 'Pilih jenis kalimat yang kamu butuhkan'));
+    const scriptGrid = div('multi-grid');
+    for (const opt of scriptOptions) {
+      scriptGrid.appendChild(multiCard(opt.title, opt.helper, state.selectedScriptTypes.includes(opt.id), () => {
+        state.selectedScriptTypes = toggleArr(state.selectedScriptTypes, opt.id); render();
+      }));
+    }
+    scriptField.appendChild(scriptGrid);
+    cardChildren.push(scriptField);
+  }
+
+  return el('section', { className: 'step step--options' },
+    div('step__head',
+      moduleTag('Step 04', 'Act With Options'),
+      h(2, 'step__title', 'Sebelum memilih, apa opsi yang lebih aman?'),
+      p('step__intro', 'Pilih opsi yang paling mungkin kamu lakukan sekarang. Tidak harus yang paling sempurna, yang penting terasa masuk akal buat situasimu.'),
+    ),
+    div('card', ...cardChildren),
+    stepActions(btn('Kembali', 'button--ghost', goBack), btn('Lanjut', 'button--primary', () => goTo('result'), !canContinue)),
+  );
+}
+
+function renderResult() {
+  const rec = buildRecommendation(state);
+  const decision = state.decisionText.trim() || 'Keputusan yang sedang kamu pertimbangkan';
+
+  const summaryCard = div('report-card report-card--summary',
+    span('report-card__label', 'Keputusan yang sedang kamu pertimbangkan'),
+    p('report-card__text', '\u201C' + decision + '\u201D'),
+    p('report-card__meta', 'Kategori: ' + (state.decisionCategory ? decisionCategoryLabels[state.decisionCategory] : '-')),
+  );
+
+  const patternCard = div('report-card report-card--pattern',
+    span('report-card__label', 'Pola tekanan utama'),
+    h(3, 'report-card__title', rec.patternTitle),
+    p('report-card__text', rec.patternDescription),
+  );
+
+  const riskCard = div('report-card report-card--risk',
+    span('report-card__label', 'Refleksi risiko'),
+    h(3, 'report-card__title', 'Area dan tingkat konsekuensi'),
+  );
+  const row1 = div('report-card__row', span('report-card__chip-label', 'Area yang mungkin terdampak'));
+  if (state.selectedRiskAreas.length === 0) {
+    row1.appendChild(p('report-card__text', 'Belum ada area spesifik yang dipilih.'));
+  } else {
+    const chips = div('chip-list');
+    for (const a of state.selectedRiskAreas) chips.appendChild(span('chip', riskAreaLabels[a]));
+    row1.appendChild(chips);
+  }
+  riskCard.appendChild(row1);
+  riskCard.appendChild(div('report-card__row', span('report-card__chip-label', 'Tingkat konsekuensi'), p('report-card__text', state.impactLevel ? impactLabels[state.impactLevel] : '-')));
+  riskCard.appendChild(div('report-card__row', span('report-card__chip-label', 'Kemudahan dibatalkan'), p('report-card__text', state.reversibility ? reversibilityLabels[state.reversibility] : '-')));
+
+  const actionCard = div('report-card report-card--action',
+    span('report-card__label', 'Langkah yang direkomendasikan'),
+    h(3, 'report-card__title', rec.recommendedActionTitle),
+    p('report-card__text', rec.reasoning),
+  );
+  if (state.selectedSaferOption) actionCard.appendChild(p('report-card__meta', 'Pilihanmu: ' + saferOptionLabels[state.selectedSaferOption]));
+
+  const grid = div('result__grid', summaryCard, patternCard, riskCard, actionCard);
+
+  if (rec.scripts.length > 0) {
+    const scriptCard = div('report-card report-card--script',
+      span('report-card__label', 'Kalimat yang bisa kamu pakai'),
+      h(3, 'report-card__title', 'Contoh kalimat siap pakai'),
+    );
+    const list = el('ul', { className: 'script-list' });
+    for (const line of rec.scripts) {
+      const li = el('li', { className: 'script-list__item' }, span('script-list__quote', '\u201C'), document.createTextNode(line));
+      list.appendChild(li);
+    }
+    scriptCard.appendChild(list);
+    grid.appendChild(scriptCard);
+  }
+
+  const reflectCard = div('report-card report-card--reflect', span('report-card__label', 'Refleksi kecil'));
+  const reflectList = el('ul', { className: 'reflect-list' });
+  for (const prompt of rec.reflectionPrompts) reflectList.appendChild(el('li', null, prompt));
+  reflectCard.appendChild(reflectList);
+  grid.appendChild(reflectCard);
+
+  grid.appendChild(div('report-card report-card--recovery',
+    span('report-card__label', 'Catatan pemulihan'),
+    p('', 'Kamu tidak perlu membereskan semuanya sekarang. Langkah yang biasanya paling aman: kurangi tekanan, cek bagian yang belum jelas, lalu pilih satu langkah kecil yang masih bisa kamu kontrol.'),
+  ));
+
+  grid.appendChild(div('report-card report-card--disclaimer',
+    span('report-card__label', 'Pengingat singkat'),
+    p('', 'Ini bukan alat diagnosis atau nasihat keuangan. Gunakan hasilnya sebagai bahan refleksi sebelum mengambil keputusan. Kalau keputusan seperti ini sering membuatmu stres, menyembunyikan masalah, atau mengganggu uang, tidur, sekolah, kuliah, atau relasi, pertimbangkan bicara dengan orang yang kamu percaya.'),
+  ));
+
+  const actions = div('result__actions',
+    btn('Cek Keputusan Lain', 'button--ghost', () => {
+      state = Object.assign({}, { currentStep:'situation', decisionText:'', decisionCategory:null, urgencyLevel:null, selectedPressures:[], selectedRiskAreas:[], impactLevel:null, reversibility:null, selectedSaferOption:null, needsScript:false, selectedScriptTypes:[] });
+      render();
+    }),
+    btn('Mulai Ulang', 'button--primary', () => {
+      state = Object.assign({}, { currentStep:'landing', decisionText:'', decisionCategory:null, urgencyLevel:null, selectedPressures:[], selectedRiskAreas:[], impactLevel:null, reversibility:null, selectedSaferOption:null, needsScript:false, selectedScriptTypes:[] });
+      render();
+    }),
+  );
+
+  return el('section', { className: 'result', 'aria-live': 'polite', 'aria-atomic': 'true' },
+    div('result__head',
+      moduleTag('Step 05', 'Review and Recover'),
+      h(2, 'result__title', 'Hasil Cek FOMO'),
+      p('result__subtitle', 'Ini bukan diagnosis. Ini hanya ringkasan dari jawabanmu.'),
+    ),
+    grid,
+    actions,
+  );
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+
+function render() {
+  const main = document.getElementById('main');
+  const progressContainer = document.getElementById('progress-container');
+  const progressFill = document.getElementById('progress-fill');
+  const showProgress = state.currentStep !== 'landing';
+
+  progressContainer.classList.toggle('hidden', !showProgress);
+  if (showProgress) {
+    const pct = getProgress(state.currentStep);
+    progressFill.style.width = pct + '%';
+    progressFill.parentElement.setAttribute('aria-valuenow', pct);
+  }
+
+  main.innerHTML = '';
+  const screens = {
+    landing: renderLanding,
+    situation: renderSituation,
+    pressure: renderPressure,
+    cost: renderCost,
+    options: renderOptions,
+    result: renderResult,
+  };
+  main.appendChild(screens[state.currentStep]());
+  main.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+render();
+</script>
+</body>
+</html>
